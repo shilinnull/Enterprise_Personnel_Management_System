@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>企业人事管理系统</title>
+    <base href="/">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css"
+          integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous">
+    <link rel="stylesheet" href="static/assets/css/login.css">
+    <script src="static/jsencrypt-master/bin/jsencrypt.js"></script>
+</head>
+<body>
+<main class="main" role="main">
+    <div class="container">
+        <div class="row">
+            <div class="offset-md-3 col-md-6">
+                <form id="loginForm" class="form-container" method="POST" action="/api/auth/login">
+                    <h2>企业人事管理系统-登陆</h2>
+                    <div class="form-group">
+                        <label for="exampleInputName">账号</label>
+                        <input name="username" id="username" type="text" class="form-control" id="exampleInputName"
+                               value="{{ request.form.get('username', '') }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="exampleInputPassword">密码</label>
+                        <input name="password" id="password" type="password" class="form-control"
+                               id="exampleInputPassword" value="">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="userType">用户类型</label>
+                        <select name="usertype" id="usertype" class="form-control" id="userType">
+                            <option value="1" selected="true">管理员</option>
+                            <option value="0">员工</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary btn-block">立即登录</button>
+                    </div>
+                    <span style="padding-right: 135px; font-size: 18pt;font-weight: bold;float: right;color: gainsboro">
+                        {{ msg }}
+                    </span>
+                </form>
+
+                <input type="hidden" id="encryptedData" name="encryptedData">
+
+            </div>
+
+        </div>
+    </div>
+</main>
+
+<!--获取公钥-->
+<script>
+    window.addEventListener('DOMContentLoaded', function () {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/api/auth/public-key', true);
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === 4 && xhr.status === 200) {
+                var parse = JSON.parse(xhr.responseText);
+                document.getElementById("encryptedData").value = parse.public_key;
+            }
+        };
+        xhr.send();
+    });
+</script>
+
+<!--表单提交数据加密-->
+<script>
+    document.getElementById("loginForm").addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        var username = document.getElementById("username").value;
+        var password = document.getElementById("password").value;
+        var usertype = document.getElementById("usertype").value;
+
+        var publicKeyString = document.getElementById("encryptedData").value;
+        var encrypt = new JSEncrypt();
+        encrypt.setPublicKey(publicKeyString);
+
+        var encryptedUsername = encrypt.encrypt(username);
+        var encryptedPassword = encrypt.encrypt(password);
+
+        document.getElementById("username").value = encryptedUsername;
+        document.getElementById("password").value = encryptedPassword;
+        document.getElementById("loginForm").submit();
+    });
+</script>
+<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"
+        integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo"
+        crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js"
+        integrity="sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49"
+        crossorigin="anonymous"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js"
+        integrity="sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy"
+        crossorigin="anonymous"></script>
+</body>
+</html>

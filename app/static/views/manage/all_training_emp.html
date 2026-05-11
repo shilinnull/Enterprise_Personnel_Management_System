@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Layui</title>
+    <base href="/static/">
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <link rel="stylesheet" href="layui/css/layui.css" media="all">
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.4/jquery.js"></script>
+</head>
+<body>
+
+<table class="layui-hide" id="layTable" lay-filter="employeeTable"></table>
+
+<script src="layui/layui.js" charset="utf-8"></script>
+
+<script>
+
+    function RequestParameter() {
+        var url = window.location.search;
+        var theRequest = new Object();
+        if (url.indexOf("?") != -1) {
+            var str = url.substr(1);
+            var strs = str.split("&");
+            for (var i = 0; i < strs.length; i++) {
+                theRequest[strs[i].split("=")[0]] = (strs[i].split("=")[1]);
+            }
+        }
+        return theRequest
+    }
+    var training_id=RequestParameter()["training_id"];
+
+    // 格式化日期函数
+    function formatDate(dateString) {
+        if (!dateString) return '';
+
+        const monthMap = {
+            '一月': '01', '二月': '02', '三月': '03', '四月': '04',
+            '五月': '05', '六月': '06', '七月': '07', '八月': '08',
+            '九月': '09', '十月': '10', '十一月': '11', '十二月': '12',
+            'Jan': '01', 'Feb': '02', 'Mar': '03', 'Apr': '04',
+            'May': '05', 'Jun': '06', 'Jul': '07', 'Aug': '08',
+            'Sep': '09', 'Oct': '10', 'Nov': '11', 'Dec': '12'
+        };
+
+        let year, month, day;
+        const parts = dateString.split(' ');
+
+        // 处理 Gson 默认日期格式 "Jan 15, 2024 12:00:00 AM" 或 "Jan 15, 2024"
+        if (parts.length >= 3 && monthMap[parts[0]]) {
+            month = monthMap[parts[0]];
+            day = parts[1].replace(',', '').padStart(2, '0');
+            year = parts[2];
+        } else if (dateString.includes('-')) {
+            const isoParts = dateString.split('-');
+            year = isoParts[0];
+            month = isoParts[1];
+            day = isoParts[2] ? isoParts[2].substring(0, 2) : '01';
+        } else {
+            const date = new Date(dateString);
+            if (!isNaN(date.getTime())) {
+                year = date.getFullYear();
+                month = String(date.getMonth() + 1).padStart(2, '0');
+                day = String(date.getDate()).padStart(2, '0');
+            } else {
+                return dateString;
+            }
+        }
+
+        return `${year}年${month}月${day}日`;
+    }
+
+    layui.use(['table', 'jquery'], function () {
+        var table = layui.table;
+        var $ = layui.jquery;
+
+        table.render({
+            elem: '#layTable'
+            , url: '/api/employee-trainings/' + training_id + '/employees'
+            , title: '用户数据表'
+            , method: 'post'
+            , page: false
+            , cols: [[
+                {field: 'employee_id', title: '员工号', sort: true}
+                , {field: 'employee_name', title: '姓名'}
+                , {
+                    field: 'gender', title: '性别', sort: true,
+                    templet: function (data) {
+                        return data.gender === 'male' ? '男' : '女';
+                    }
+                }
+                , {
+                    field: 'birthdate', title: '出生日期',
+                    templet: function (data) {
+                        return formatDate(data.birthdate);
+                    }
+                }
+                , {field: 'phone_number', title: '联系电话'}
+                , {field: 'address', title: '地址'}
+                , {field: 'email', title: '邮箱'}
+                , {
+                    field: 'hire_date', title: '雇佣日期',
+                    templet: function (data) {
+                        return formatDate(data.hire_date);
+                    }
+                }
+                , {
+                    field: 'position_id', title: '职位',
+                    templet: function (data) {
+                        const roles = {
+                            1: '总经理', 2: '技术总监', 3: '高级工程师', 4: '软件工程师',
+                            5: '前端工程师', 6: '测试工程师', 7: '产品经理', 8: '人力资源经理',
+                            9: '财务主管', 10: '市场专员', 11: '行政助理', 12: '销售代表',
+                            13: '客服专员', 14: '运维工程师', 15: '数据分析师'
+                        };
+                        if (data.position_id === undefined || data.position_id === null) return "未赋值";
+                        return roles[data.position_id] || data.position_id;
+                    }
+                }
+                , {
+                    field: 'department_id', title: '所属部门',
+                    templet: function (data) {
+                        const depart = {
+                            1: '总经办', 2: '技术研发部', 3: '产品设计部', 4: '人力资源部',
+                            5: '财务管理部', 6: '市场营销部', 7: '销售业务部', 8: '客户服务部',
+                            9: '运维保障部', 10: '数据分析部'
+                        };
+                        if (data.department_id === undefined || data.department_id === null) return "未赋值";
+                        return depart[data.department_id] || data.department_id;
+                    }
+                }
+            ]]
+        });
+    });
+</script>
+
+</body>
+</html>
