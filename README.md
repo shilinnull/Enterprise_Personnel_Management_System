@@ -1,4 +1,4 @@
-# 企业人事管理系统
+# 数据库课程设计——企业人事管理系统
 
 基于 Python Flask 的企业人事管理系统，覆盖员工、部门、岗位、考勤、薪资、培训和系统用户管理等功能。
 
@@ -241,3 +241,7 @@ python3 run.py
 | 数据库连接 | DATABASE_URL | mysql+pymysql://root:123456@localhost:3306/personnel_management |
 | RSA 私钥路径 | - | keys/privateKey.pem |
 | RSA 公钥路径 | - | keys/publicKey.pem |
+
+# 特别说明
+
+本课程设计基于[Marverlises/Enterprise_Personnel_Management_System: 数据库课程设计——企业人事管理系统](https://github.com/Marverlises/Enterprise_Personnel_Management_System)二改该仓库为python flask框架
